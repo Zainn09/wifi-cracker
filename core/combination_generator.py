@@ -8,14 +8,18 @@ large spaces are streamed instead of materialised.
 from __future__ import annotations
 
 import itertools
+import os
 import string
+import tempfile
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from config import MAX_GENERATOR_CANDIDATES, PREVIEW_LINES
 from utils.validators import (
     CANDIDATE_MAX_LENGTH,
     GENERATOR_MAX_LENGTH,
     ValidationError,
+    validate_export_path,
     validate_length_settings,
 )
 
@@ -165,8 +169,61 @@ class GeneratorSettings:
             return []
         return list(itertools.islice(self.iter_candidates(context), wanted))
 
+    # ------------------------------------------------------------------ export
+    def export(self, path: str | Path, *, context=None, overwrite: bool = False) -> int:
+        """Stream candidates to a text file and return the number written.
+
+        The file is written to a sibling temp file and atomically moved into place,
+        so a cancelled or failed export never leaves a partial dictionary behind.
+        """
+        _check_cancelled(context)
+        count = self.estimate()
+        if count > self.max_candidates:
+            raise GeneratorLimitError(
+                f"This space has {count:,} candidates, above the {self.max_candidates:,} "
+                "safety cap. Narrow the charset or lengths, or raise the cap in Settings."
+            )
+        target = validate_export_path(path)
+        if target.exists() and not overwrite:
+            raise ValidationError(
+                f"'{target.name}' already exists. Choose another name or allow overwriting."
+            )
+
+        directory = target.parent if str(target.parent) else Path(".")
+        descriptor, temp_name = tempfile.mkstemp(
+            prefix=f".{target.stem}-", suffix=".tmp", dir=directory
+        )
+        written = 0
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
+                for candidate in self.iter_candidates(context):
+                    handle.write(candidate)
+                    handle.write("\n")
+                    written += 1
+                    if written % 1_000 == 0:
+                        _progress(context, written, count)
+                        _check_cancelled(context)
+            _check_cancelled(context)
+            os.replace(temp_name, target)
+        except BaseException:
+            try:
+                os.unlink(temp_name)
+            except OSError:
+                pass
+            raise
+        _progress(context, written, count, done=True)
+        return written
+
 
 def _check_cancelled(context) -> None:
     check = getattr(context, "check_cancelled", None)
     if callable(check):
         check()
+
+
+def _progress(context, current: int, total: int, *, done: bool = False) -> None:
+    progress = getattr(context, "progress", None)
+    if not callable(progress):
+        return
+    message = "Export complete." if done else f"Writing candidates… {current:,} / {total:,}"
+    progress(message, current=current, total=total)

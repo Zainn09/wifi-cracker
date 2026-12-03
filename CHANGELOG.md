@@ -31,6 +31,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
   `Secret`, maps Windows failures to actionable statuses and never caches or logs the value.
 - `GeneratorSettings` builds de-duplicated alphabets from character-set toggles, validates
   fixed/range lengths, prefix/suffix and exclusions, and estimates spaces with an early cap.
+- Generator export streams in UTF-8 with newline writes, emits progress every 1,000 lines,
+  enforces the candidate cap before touching disk and atomically replaces the target so a
+  cancelled export leaves no partial file.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
