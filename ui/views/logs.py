@@ -235,6 +235,10 @@ class LogsView(BaseView):
         return False
 
     # ------------------------------------------------------------------ filters
+    def refresh(self) -> None:
+        """Force a full re-read; used after preferences or logs change elsewhere."""
+        self._refresh(force=True)
+
     def _filter_values(self) -> tuple[str | None, str | None, str]:
         category = self.category_var.get()
         level = self.level_var.get()

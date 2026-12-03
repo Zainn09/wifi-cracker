@@ -520,6 +520,37 @@ class App(ctk.CTk):
             return
         self.tasks.submit("app:profiles", self._profiles_worker)
 
+    # ------------------------------------------------------------------ preferences
+    @property
+    def config_path(self):
+        """Path of the JSON file that stores these preferences."""
+        return self._config_store.path
+
+    def persist_settings(self) -> None:
+        """Validate and atomically write preferences without touching runtime state."""
+        self.settings.validated()
+        self._config_store.save(self.settings)
+
+    def apply_runtime_settings(self) -> None:
+        """Push saved preferences into services and any live views."""
+        self.logger.set_min_level(self.settings.log_level)
+        self.clipboard.clear_after_seconds = self.settings.clipboard_clear_seconds
+        for view in list(self._views.values()):
+            try:
+                view.on_settings_changed()
+            except Exception:
+                self._log_ui_error("settings", view.key)
+
+    def save_settings(self) -> None:
+        self.persist_settings()
+        self.apply_runtime_settings()
+
+    def reset_settings(self):
+        """Restore defaults on disk and in memory, then apply them."""
+        self.settings = self._config_store.reset()
+        self.apply_runtime_settings()
+        return self.settings
+
     def log_activity(self, category: str, message: str, **kwargs) -> None:
         self.logger.log(category, message, **kwargs)
 

@@ -82,6 +82,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
   explicit reveal/copy, clipboard-safe summary export and Escape/Close handling.
 - Activity Logs page: live, pausable, secret-redacted table with free-text, category and level
   filters, full-entry detail, copy, confirmed clear (memory + file) and filtered text export.
+- Settings page: auto-refresh and interval, log level, clipboard clear timeout, large-export
+  confirmation, local file locations, atomic save with runtime application and confirmed reset;
+  live views re-read preferences without a restart.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.

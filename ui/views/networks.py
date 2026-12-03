@@ -167,6 +167,14 @@ class NetworksView(BaseView):
     def on_hide(self) -> None:
         self._cancel_auto()
 
+    def on_settings_changed(self) -> None:
+        enabled = bool(self.app.settings.auto_scan)
+        self.auto_var.set(enabled)
+        if enabled and self.winfo_ismapped():
+            self._schedule_auto()
+        else:
+            self._cancel_auto()
+
     def on_shortcut(self, action: str) -> bool:
         if action == "rescan":
             self.rescan()

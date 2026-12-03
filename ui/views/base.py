@@ -38,6 +38,9 @@ class BaseView(ctk.CTkFrame):
     def on_hide(self) -> None:
         """Called when the user navigates away."""
 
+    def on_settings_changed(self) -> None:
+        """Called after preferences change, so views can re-read them."""
+
     def on_shortcut(self, action: str) -> bool:
         """Handle a global shortcut. Return True when consumed."""
         return False
