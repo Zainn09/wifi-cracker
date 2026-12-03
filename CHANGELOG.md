@@ -80,6 +80,8 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - Modal audit report window: status badge, target details, analyzed/valid/weak/invalid metrics,
   duration and timestamps, recommendations, cleanup warnings, masked verified credential with
   explicit reveal/copy, clipboard-safe summary export and Escape/Close handling.
+- Activity Logs page: live, pausable, secret-redacted table with free-text, category and level
+  filters, full-entry detail, copy, confirmed clear (memory + file) and filtered text export.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
