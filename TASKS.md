@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 23 / 59 tasks
+- **Completed:** 24 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -38,7 +38,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T21 `tests/test_scanner.py` mocked merge/sort/hidden/cancel — `test(scan): cover scan service with mocks`
 - [x] T22 `core/saved_profiles.py` enumerate + security metadata — `feat(profiles): enumerate saved Wi-Fi profiles`
 - [x] T23 `core/password_recovery.py` safe per-profile retrieval — `feat(profiles): add safe password retrieval`
-- [ ] T24 `tests/test_password_recovery.py` success/denied/no-key/no-log — `test(profiles): cover password recovery paths`
+- [x] T24 `tests/test_password_recovery.py` success/denied/no-key/no-log — `test(profiles): cover password recovery paths`
 
 ## M3 — Password generator
 - [ ] T25 `core/combination_generator.py` charsets/lengths/estimate — `feat(generator): add charset and length engine`
@@ -103,3 +103,4 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | `python -m pytest -q tests/test_netsh_backend.py` | 6 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_scanner.py tests/test_network_manager.py` | 16 passed |
 | 2026-12-04 | `python -m pytest -q` | 71 passed |
+| 2026-12-04 | `python -m pytest -q tests/test_password_recovery.py` | 11 passed |
