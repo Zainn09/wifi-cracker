@@ -174,6 +174,7 @@ class ScanResult:
     scanned_at: datetime | None = None
     adapter: AdapterInfo | None = None
     warnings: list[str] = field(default_factory=list)
+    cached: bool = False
 
     @property
     def connected(self) -> WifiNetwork | None:

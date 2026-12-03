@@ -22,6 +22,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - `netsh` fallback backend with windowless argv-only subprocess calls and locale-tolerant decoding.
 - `NetworkManager` picks the native backend first, falls back to `netsh`, tracks the preferred
   adapter and exposes connection/profile/scan operations plus a non-throwing health snapshot.
+- `ScanService` normalises scan output: one row per BSSID, strongest duplicate wins with missing
+  fields backfilled, connected network first, hidden SSIDs labelled, 15 s auto-scan floor,
+  cooperative cancellation and cached-result reporting.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
