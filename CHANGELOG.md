@@ -27,6 +27,8 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
   cooperative cancellation and cached-result reporting.
 - `SavedProfileService` lists this user's Windows profiles with connected-first ordering,
   normalised security metadata, lookup and summary counts (no credentials).
+- `PasswordRecoveryService` fetches one profile key on demand, returns it only inside a masked
+  `Secret`, maps Windows failures to actionable statuses and never caches or logs the value.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
