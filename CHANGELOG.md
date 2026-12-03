@@ -65,6 +65,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - Saved Passwords page: metadata-only profile table, on-demand single-key recovery, masked
   value with explicit reveal, clipboard copy with auto-clear, per-profile error messages and
   secrets dropped from memory whenever the page is left.
+- Password Generator page: charset/affix/exclusion controls, range or fixed lengths, live
+  upper-bound estimate with cap enforcement, 200-line preview, and streamed export with
+  overwrite/large-file confirmations, determinate progress and cancellation.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.

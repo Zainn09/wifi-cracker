@@ -96,10 +96,12 @@ class Fonts:
     small: tuple
     small_bold: tuple
     tiny: tuple
+    tiny_bold: tuple
     h1: tuple
     h2: tuple
     h3: tuple
     stat: tuple
+    stat_small: tuple
     mono: tuple
     mono_small: tuple
     nav: tuple
@@ -145,10 +147,12 @@ def build_fonts(root) -> Fonts:
         small=(family, 11),
         small_bold=(family, 11, "bold"),
         tiny=(family, 10),
+        tiny_bold=(family, 10, "bold"),
         h1=(heading, 24, "bold"),
         h2=(heading, 18, "bold"),
         h3=(heading, 15, "bold"),
         stat=(heading, 30, "bold"),
+        stat_small=(heading, 20, "bold"),
         mono=(mono, 12),
         mono_small=(mono, 11),
         nav=(family, 13),
