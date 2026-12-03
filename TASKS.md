@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 28 / 59 tasks
+- **Completed:** 29 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -47,7 +47,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ## M4 — Dictionary management
 - [x] T28 `core/dictionary_manager.py` streaming import/clean/dedupe/export — `feat(dictionary): add streamed dictionary cleaning`
-- [ ] T29 `tests/test_dictionary.py` encodings/dupes/invalid/export — `test(dictionary): cover cleaning pipeline`
+- [x] T29 `tests/test_dictionary.py` encodings/dupes/invalid/export — `test(dictionary): cover cleaning pipeline`
 
 ## M5 — Authorization and audit
 - [ ] T30 `core/authorization.py` attestation token, TTL, attempt budget — `feat(audit): add authorization gate`
@@ -105,3 +105,4 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | `python -m pytest -q` | 71 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_password_recovery.py` | 11 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_generator.py` | 17 passed |
+| 2026-12-04 | `python -m pytest -q tests/test_dictionary.py` | 9 passed |
