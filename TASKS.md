@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 14 / 59 tasks
+- **Completed:** 17 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -29,9 +29,9 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ## M2 — WLAN backend and scanning
 - [x] T14 `core/models.py` dataclasses and enums — `feat(core): add domain models`
-- [ ] T15 `core/backend.py` protocol + fake backend — `feat(core): define WLAN backend contract and fake`
-- [ ] T16 `core/wlan_api.py` ctypes bindings: interfaces, scan, BSS, current connection — `feat(wlan): bind native Windows WLAN API`
-- [ ] T17 `core/wlan_api.py` profiles, plaintext key, set/delete/connect — `feat(wlan): add profile and connection operations`
+- [x] T15 `core/backend.py` protocol + fake backend — `feat(core): define WLAN backend contract and fake`
+- [x] T16 `core/wlan_api.py` ctypes bindings: interfaces, scan, BSS, current connection — `feat(wlan): bind native Windows WLAN API`
+- [x] T17 `core/wlan_api.py` profiles, plaintext key, set/delete/connect — `feat(wlan): add profile and connection operations`
 - [ ] T18 `core/netsh_backend.py` fallback parser — `feat(wlan): add netsh fallback backend`
 - [ ] T19 `core/network_manager.py` adapter/backend health — `feat(wlan): add adapter and connection manager`
 - [ ] T20 `core/wifi_scanner.py` merge/dedupe/sort/hidden/throttle/cancel — `feat(scan): implement network scan service`
@@ -98,3 +98,5 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | `python -m pytest -q tests/test_security.py` | 6 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_threading.py` | 6 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_models.py` | 5 passed |
+| 2026-12-04 | `python -m pytest -q tests/test_backend.py` | 6 passed |
+| 2026-12-04 | Native API live probe (real adapter) | 6 interfaces/profile-key reads OK; 9 networks with BSSID/channel/frequency |

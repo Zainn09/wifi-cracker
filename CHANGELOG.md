@@ -15,6 +15,10 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - Credential masking (`Secret`), clipboard copy with automatic clearing and test double.
 - Cancellable, single-flight background task runner with a UI event queue.
 - Windows platform/permission detection helpers.
+- Native Windows WLAN API backend (ctypes): adapter enumeration, fresh scan, BSSID/channel/
+  frequency merge, current connection, profile listing and plaintext key retrieval, plus
+  set/delete/connect primitives for gated verification.
+- Backend Protocol with a deterministic in-memory fake used by tests.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
