@@ -85,6 +85,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - Settings page: auto-refresh and interval, log level, clipboard clear timeout, large-export
   confirmation, local file locations, atomic save with runtime application and confirmed reset;
   live views re-read preferences without a restart.
+- About page: version/hero, four-workflow summary, enforced safety model, explicit out-of-scope
+  list, live environment/diagnostic details, MIT license viewer and credential-free diagnostic
+  copy.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.

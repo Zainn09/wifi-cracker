@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 48 / 59 tasks
+- **Completed:** 49 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -73,7 +73,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T46 Audit results dialog with masked credential - `feat(ui): implement audit results`
 - [x] T47 Activity Logs live table, filter, clear, export - `feat(ui): implement activity log view`
 - [x] T48 Settings scan interval, log level, clipboard, reset - `feat(ui): implement settings`
-- [ ] T49 About version, scope, disclaimers, license — `feat(ui): implement about page`
+- [x] T49 About version, scope, disclaimers, license - `feat(ui): implement about page`
 
 ## M8 — Integration and QA
 - [ ] T50 Shared `AppState` wiring across dashboard/scanner/profiles — `feat(app): integrate shared state across views`
@@ -121,3 +121,4 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | Audit report dialog smoke | masked/reveal/copy, summary excludes credential, closes cleanly |
 | 2026-12-04 | Activity Logs smoke | live refresh, search/level/category filters, copy, export, clear, no errors |
 | 2026-12-04 | Settings smoke | save/reload config, runtime logger/clipboard/auto-scan sync, reset defaults |
+| 2026-12-04 | About smoke | diagnostics copy, license viewer/copy, on-hide close, no errors |
