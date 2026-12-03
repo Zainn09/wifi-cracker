@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 26 / 59 tasks
+- **Completed:** 27 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -43,7 +43,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 ## M3 — Password generator
 - [x] T25 `core/combination_generator.py` charsets/lengths/estimate — `feat(generator): add charset and length engine`
 - [x] T26 Streaming export with progress, cancel and preflight — `feat(generator): stream candidates with progress and cancel`
-- [ ] T27 `tests/test_generator.py` correctness/cancel/file output — `test(generator): cover generation and cancellation`
+- [x] T27 `tests/test_generator.py` correctness/cancel/file output — `test(generator): cover generation and cancellation`
 
 ## M4 — Dictionary management
 - [ ] T28 `core/dictionary_manager.py` streaming import/clean/dedupe/export — `feat(dictionary): add streamed dictionary cleaning`
@@ -104,3 +104,4 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | `python -m pytest -q tests/test_scanner.py tests/test_network_manager.py` | 16 passed |
 | 2026-12-04 | `python -m pytest -q` | 71 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_password_recovery.py` | 11 passed |
+| 2026-12-04 | `python -m pytest -q tests/test_generator.py` | 17 passed |
