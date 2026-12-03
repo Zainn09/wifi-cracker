@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 41 / 59 tasks
+- **Completed:** 42 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -66,7 +66,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 ## M7 — Views
 - [x] T40 Dashboard with live stats and quick actions — `feat(ui): implement dashboard`
 - [x] T41 Available Networks table, search, sort, auto-refresh, details — `feat(ui): implement network explorer`
-- [ ] T42 Saved Passwords list, reveal/copy, per-profile errors — `feat(ui): implement saved password recovery`
+- [x] T42 Saved Passwords list, reveal/copy, per-profile errors — `feat(ui): implement saved password recovery`
 - [ ] T43 Password Generator controls, estimate, export, progress — `feat(ui): implement password generator`
 - [ ] T44 Dictionary manager UI (import/preview/clean/export) — `feat(ui): implement dictionary manager UI`
 - [ ] T45 Authorized Audit setup, scope, attestation, modes — `feat(ui): implement audit setup`
@@ -114,3 +114,4 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | Mutex double-acquire check | first True, second False |
 | 2026-12-04 | Dashboard smoke (fake backend) | connection/profile stats render, no errors |
 | 2026-12-04 | Networks smoke (fake backend) | 3 rows, filter and detail render, no errors |
+| 2026-12-04 | Passwords smoke (fake backend) | 2 profiles, reveal + copy work, no errors |

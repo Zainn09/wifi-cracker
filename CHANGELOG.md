@@ -62,6 +62,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - Available Networks explorer: sortable zebra table (one row per BSSID), live text filter,
   scan/cancel with progress, cached-result awareness, 15 s-floor auto-refresh, adapter label and
   a detail panel with security badges, open-network warning and copy actions.
+- Saved Passwords page: metadata-only profile table, on-demand single-key recovery, masked
+  value with explicit reveal, clipboard copy with auto-clear, per-profile error messages and
+  secrets dropped from memory whenever the page is left.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
