@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 45 / 59 tasks
+- **Completed:** 46 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -70,7 +70,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T43 Password Generator controls, estimate, export, progress — `feat(ui): implement password generator`
 - [x] T44 Dictionary manager UI (import/preview/clean/export) — `feat(ui): implement dictionary manager UI`
 - [x] T45 Authorized Audit setup, scope, attestation, modes - `feat(ui): implement audit setup`
-- [ ] T46 Audit results dialog with masked credential — `feat(ui): implement audit results`
+- [x] T46 Audit results dialog with masked credential - `feat(ui): implement audit results`
 - [ ] T47 Activity Logs live table, filter, clear, export — `feat(ui): implement activity log view`
 - [ ] T48 Settings scan interval, log level, clipboard, reset — `feat(ui): implement settings`
 - [ ] T49 About version, scope, disclaimers, license — `feat(ui): implement about page`
@@ -118,3 +118,4 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | Generator smoke (fake backend) | estimate, 200-line preview, 17,576-line export, no errors |
 | 2026-12-04 | Dictionary smoke (fake backend) | inspect + clean output correct, no errors |
 | 2026-12-04 | Audit smoke (fake backend) | offline 676 scored, live verify + cleanup, wrong-key path, no errors |
+| 2026-12-04 | Audit report dialog smoke | masked/reveal/copy, summary excludes credential, closes cleanly |

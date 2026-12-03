@@ -25,6 +25,7 @@ from core.models import (
     signal_label,
 )
 from ui import theme
+from ui.results_dialog import AuditResultsDialog
 from ui.views.base import BaseView
 from ui.widgets import Badge, Card, ProgressRow
 from utils.threading_utils import (
@@ -75,6 +76,7 @@ class AuditView(BaseView):
         self._scan_requested = False
         self._source_path: Path | None = None
         self._show_candidate = False
+        self._results_dialog: AuditResultsDialog | None = None
         self._build()
         self._populate_from_scan(app.services.scan.last_result)
         self._apply_mode()
@@ -622,6 +624,7 @@ class AuditView(BaseView):
 
     def on_hide(self) -> None:
         """Drop the candidate and any unused token when the page is left."""
+        self._close_results_dialog()
         self._invalidate_token()
         self.candidate_var.set("")
         self.show_candidate_var.set(False)
@@ -1206,6 +1209,58 @@ class AuditView(BaseView):
 
         if report.verified_password is not None:
             self._build_verified_row(row, report)
+            row += 1
+
+        actions = ctk.CTkFrame(self.result_body, fg_color=theme.TRANSPARENT)
+        actions.grid(row=row, column=0, sticky="ew", pady=(10, 0))
+        actions.grid_columnconfigure(0, weight=1)
+        ctk.CTkButton(
+            actions,
+            text="Open full report",
+            command=self.open_results_dialog,
+            width=142,
+            height=30,
+            corner_radius=8,
+            fg_color=theme.RAISED,
+            hover_color=theme.HOVER,
+            text_color=theme.TEXT,
+            font=self.fonts.small_bold,
+        ).grid(row=0, column=1, sticky="e")
+
+    # ------------------------------------------------------------------ dialog
+    def open_results_dialog(self) -> None:
+        report = self._last_report
+        if report is None:
+            self.app.toast_message("Run an audit first to open a report.", kind="warning")
+            return
+        existing = self._results_dialog
+        if existing is not None:
+            try:
+                if existing.winfo_exists():
+                    existing.lift()
+                    existing.focus_force()
+                    return
+            except Exception:
+                pass
+            self._results_dialog = None
+        self._results_dialog = AuditResultsDialog(
+            self,
+            self.app,
+            report,
+            on_close=self._dialog_closed,
+        )
+
+    def _dialog_closed(self) -> None:
+        self._results_dialog = None
+
+    def _close_results_dialog(self) -> None:
+        dialog = self._results_dialog
+        if dialog is None:
+            return
+        try:
+            dialog.close()
+        except Exception:
+            self._results_dialog = None
 
     def _build_verified_row(self, row: int, report: AuditReport) -> None:
         box = ctk.CTkFrame(

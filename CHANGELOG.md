@@ -77,6 +77,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
   attestations, candidate-source selection (generator or dictionary), one-time token limits,
   offline scoring results, verified-passphrase reveal/copy and automatic candidate/token cleanup
   when leaving the page.
+- Modal audit report window: status badge, target details, analyzed/valid/weak/invalid metrics,
+  duration and timestamps, recommendations, cleanup warnings, masked verified credential with
+  explicit reveal/copy, clipboard-safe summary export and Escape/Close handling.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
