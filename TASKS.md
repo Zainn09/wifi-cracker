@@ -1,0 +1,95 @@
+# WiFi Explorer — Task Ledger
+
+Live implementation tracker. Every commit checks off exactly the task(s) it completes.
+Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
+
+- **Status:** in progress
+- **Completed:** 5 / 59 tasks
+- **Last updated:** 2026-12-04
+
+Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
+
+## M0 — Bootstrap
+- [x] T00 Create `.venv` and install `customtkinter==5.2.2`, `pytest==8.3.3`
+- [x] T01 `.gitignore`, MIT `LICENSE`, requirements, `pyproject.toml` — `chore: bootstrap project metadata`
+- [x] T02 Package skeleton (`ui/`, `core/`, `utils/`, `tests/`, assets, data, logs) — `chore: create package skeleton`
+- [x] T03 `utils/paths.py`, `utils/config_store.py`, `config.py`, `data/config.example.json` — `feat(config): add resilient JSON config store`
+- [x] T04 `tests/test_config.py` green — `test(config): cover config store`
+- [x] T05 `TASKS.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md` seed — `docs: add task ledger and architecture notes`
+
+## M1 — Utilities
+- [ ] T06 `utils/logger.py` ring buffer + rotating file + redaction — `feat(logging): add redacting activity logger`
+- [ ] T07 `tests/test_logger.py` proves secrets never persist — `test(logging): prove secrets are redacted`
+- [ ] T08 `utils/validators.py` SSID/key/length/BSSID/file validation — `feat(utils): add input validators`
+- [ ] T09 `tests/test_validators.py` — `test(utils): cover validators`
+- [ ] T10 `utils/security.py` masking + timed clipboard — `feat(security): add masking and safe clipboard`
+- [ ] T11 `utils/threading_utils.py` cancellable single-flight task runner — `feat(threading): add cancellable task runner`
+- [ ] T12 `tests/test_threading.py` duplicate/cancel/shutdown paths — `test(threading): cover task runner`
+- [ ] T13 `utils/windows_permissions.py` OS guard, admin detection, capability report — `feat(platform): add Windows permission helpers`
+
+## M2 — WLAN backend and scanning
+- [ ] T14 `core/models.py` dataclasses and enums — `feat(core): add domain models`
+- [ ] T15 `core/backend.py` protocol + fake backend — `feat(core): define WLAN backend contract and fake`
+- [ ] T16 `core/wlan_api.py` ctypes bindings: interfaces, scan, BSS, current connection — `feat(wlan): bind native Windows WLAN API`
+- [ ] T17 `core/wlan_api.py` profiles, plaintext key, set/delete/connect — `feat(wlan): add profile and connection operations`
+- [ ] T18 `core/netsh_backend.py` fallback parser — `feat(wlan): add netsh fallback backend`
+- [ ] T19 `core/network_manager.py` adapter/backend health — `feat(wlan): add adapter and connection manager`
+- [ ] T20 `core/wifi_scanner.py` merge/dedupe/sort/hidden/throttle/cancel — `feat(scan): implement network scan service`
+- [ ] T21 `tests/test_scanner.py` mocked merge/sort/hidden/cancel — `test(scan): cover scan service with mocks`
+- [ ] T22 `core/saved_profiles.py` enumerate + security metadata — `feat(profiles): enumerate saved Wi-Fi profiles`
+- [ ] T23 `core/password_recovery.py` safe per-profile retrieval — `feat(profiles): add safe password retrieval`
+- [ ] T24 `tests/test_password_recovery.py` success/denied/no-key/no-log — `test(profiles): cover password recovery paths`
+
+## M3 — Password generator
+- [ ] T25 `core/combination_generator.py` charsets/lengths/estimate — `feat(generator): add charset and length engine`
+- [ ] T26 Streaming export with progress, cancel and preflight — `feat(generator): stream candidates with progress and cancel`
+- [ ] T27 `tests/test_generator.py` correctness/cancel/file output — `test(generator): cover generation and cancellation`
+
+## M4 — Dictionary management
+- [ ] T28 `core/dictionary_manager.py` streaming import/clean/dedupe/export — `feat(dictionary): add streamed dictionary cleaning`
+- [ ] T29 `tests/test_dictionary.py` encodings/dupes/invalid/export — `test(dictionary): cover cleaning pipeline`
+
+## M5 — Authorization and audit
+- [ ] T30 `core/authorization.py` attestation token, TTL, attempt budget — `feat(audit): add authorization gate`
+- [ ] T31 `tests/test_authorization.py` wrong SSID/expiry/replay/budget — `test(audit): cover authorization gate`
+- [ ] T32 `core/offline_auditor.py` candidate analysis + recommendations — `feat(audit): add offline policy auditor`
+- [ ] T33 Test proves the offline auditor cannot authenticate — `test(audit): prove offline auditor cannot authenticate`
+- [ ] T34 Gated single-shot live verification with cleanup and cooldown — `feat(audit): add gated single-candidate verification`
+- [ ] T35 `tests/test_live_verify.py` fake backend success/fail/timeout/cleanup — `test(audit): cover live verification with fake backend`
+
+## M6 — UI foundation
+- [ ] T36 `ui/theme.py` palette, fonts, ttk dark styling, DPI — `feat(ui): add theme and typography`
+- [ ] T37 `ui/widgets.py` Card/StatCard/NavButton/Badge/Toast/ProgressRow — `feat(ui): add shared widgets`
+- [ ] T38 `ui/app.py` shell, router, status bar, queue pump — `feat(ui): build application shell`
+- [ ] T39 `main.py` guards, single instance, crash dialog, shutdown — `feat(app): add entrypoint and lifecycle guards`
+
+## M7 — Views
+- [ ] T40 Dashboard with live stats and quick actions — `feat(ui): implement dashboard`
+- [ ] T41 Available Networks table, search, sort, auto-refresh, details — `feat(ui): implement network explorer`
+- [ ] T42 Saved Passwords list, reveal/copy, per-profile errors — `feat(ui): implement saved password recovery`
+- [ ] T43 Password Generator controls, estimate, export, progress — `feat(ui): implement password generator`
+- [ ] T44 Dictionary manager UI (import/preview/clean/export) — `feat(ui): implement dictionary manager UI`
+- [ ] T45 Authorized Audit setup, scope, attestation, modes — `feat(ui): implement audit setup`
+- [ ] T46 Audit results dialog with masked credential — `feat(ui): implement audit results`
+- [ ] T47 Activity Logs live table, filter, clear, export — `feat(ui): implement activity log view`
+- [ ] T48 Settings scan interval, log level, clipboard, reset — `feat(ui): implement settings`
+- [ ] T49 About version, scope, disclaimers, license — `feat(ui): implement about page`
+
+## M8 — Integration and QA
+- [ ] T50 Shared `AppState` wiring across dashboard/scanner/profiles — `feat(app): integrate shared state across views`
+- [ ] T51 Cross-view flows and scan→audit guard — `feat(app): wire cross-view workflows`
+- [ ] T52 Keyboard shortcuts, empty/error/busy states, min size polish — `polish(ui): refine interaction states`
+- [ ] T53 `tests/test_smoke_gui.py` navigate all 8 pages — `test(ui): add navigation smoke test`
+- [ ] T54 Full pytest run green, results recorded — `test: achieve green suite and record results`
+- [ ] T55 Manual live pass: scan, recovery, generation, offline audit, log grep — `test(manual): verify against live adapter`
+
+## M9 — Documentation and release
+- [ ] T56 Complete `README.md` — `docs: write complete README`
+- [ ] T57 `docs/SECURITY.md`, `docs/TROUBLESHOOTING.md`, `docs/PACKAGING.md` — `docs: add security and operations guides`
+- [ ] T58 `build.spec`, `run.ps1`, PyInstaller instructions — `build: add PyInstaller packaging`
+- [ ] T59 Final ledger/changelog sweep, v1.0.0 tag — `chore(release): v1.0.0`
+
+## Verification log
+| Date | Command | Result |
+|---|---|---|
+| 2026-12-04 | `python -m pytest -q tests/test_config.py` | 10 passed |
