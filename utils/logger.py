@@ -38,6 +38,7 @@ _BACKUP_COUNT = 5
 
 _SENSITIVE_PATTERNS = (
     re.compile(r"(?i)(key\s*content|keymaterial|passphrase|password|psk|secret)\s*[:=]\s*\S+"),
+    re.compile(r"(?i)\bkey\s+material\b\s*[:=]?\s*\S+"),
     re.compile(r"(?is)<keyMaterial>.*?</keyMaterial>"),
     re.compile(r"(?i)(wlan key)\s+\S+"),
 )
@@ -181,7 +182,9 @@ class ActivityLogger:
         status: str | None = None,
     ) -> LogEntry | None:
         level = level.upper()
-        if level not in LEVELS or LEVELS.index(level) < LEVELS.index(self._min_level):
+        if level not in LEVELS:
+            level = "INFO"
+        if LEVELS.index(level) < LEVELS.index(self._min_level):
             return None
         category = category.upper() if category.upper() in CATEGORIES else "SYSTEM"
         clean_message = self._redact_all(message)
