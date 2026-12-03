@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 30 / 59 tasks
+- **Completed:** 31 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -51,7 +51,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ## M5 — Authorization and audit
 - [x] T30 `core/authorization.py` attestation token, TTL, attempt budget — `feat(audit): add authorization gate`
-- [ ] T31 `tests/test_authorization.py` wrong SSID/expiry/replay/budget — `test(audit): cover authorization gate`
+- [x] T31 `tests/test_authorization.py` wrong SSID/expiry/replay/budget — `test(audit): cover authorization gate`
 - [ ] T32 `core/offline_auditor.py` candidate analysis + recommendations — `feat(audit): add offline policy auditor`
 - [ ] T33 Test proves the offline auditor cannot authenticate — `test(audit): prove offline auditor cannot authenticate`
 - [ ] T34 Gated single-shot live verification with cleanup and cooldown — `feat(audit): add gated single-candidate verification`
@@ -106,3 +106,4 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | `python -m pytest -q tests/test_password_recovery.py` | 11 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_generator.py` | 17 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_dictionary.py` | 9 passed |
+| 2026-12-04 | `python -m pytest -q tests/test_authorization.py` | 10 passed |
