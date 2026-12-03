@@ -48,6 +48,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - Dark visual system in `ui/theme.py`: shared palette, Segoe/Cascadia font roles, icon font
   fallback, per-monitor DPI awareness, and a full dark ttk style for Treeview, scrollbars,
   comboboxes, entries and progress bars.
+- Shared widgets: `Card`/`StatCard`, active-state `NavButton`, dot `Badge`, auto-hiding `Toast`,
+  `EmptyState`, cancellable `ProgressRow` and a sortable zebra-striped `DataTable` built on
+  `ttk.Treeview` for large network/profile/log lists.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
