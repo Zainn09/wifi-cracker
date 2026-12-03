@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 35 / 59 tasks
+- **Completed:** 36 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -58,7 +58,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T35 `tests/test_live_verify.py` fake backend success/fail/timeout/cleanup — `test(audit): cover live verification with fake backend`
 
 ## M6 — UI foundation
-- [ ] T36 `ui/theme.py` palette, fonts, ttk dark styling, DPI — `feat(ui): add theme and typography`
+- [x] T36 `ui/theme.py` palette, fonts, ttk dark styling, DPI — `feat(ui): add theme and typography`
 - [ ] T37 `ui/widgets.py` Card/StatCard/NavButton/Badge/Toast/ProgressRow — `feat(ui): add shared widgets`
 - [ ] T38 `ui/app.py` shell, router, status bar, queue pump — `feat(ui): build application shell`
 - [ ] T39 `main.py` guards, single instance, crash dialog, shutdown — `feat(app): add entrypoint and lifecycle guards`

@@ -45,6 +45,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - `LiveVerifier` spends one authorization token, refuses if already connected to the target,
   creates a uniquely named temporary profile, polls for association, and always disconnects and
   deletes the profile in `finally`; candidates never enter logs or reports unmasked.
+- Dark visual system in `ui/theme.py`: shared palette, Segoe/Cascadia font roles, icon font
+  fallback, per-monitor DPI awareness, and a full dark ttk style for Treeview, scrollbars,
+  comboboxes, entries and progress bars.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
