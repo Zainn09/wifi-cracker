@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 20 / 59 tasks
+- **Completed:** 21 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -35,7 +35,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T18 `core/netsh_backend.py` fallback parser — `feat(wlan): add netsh fallback backend`
 - [x] T19 `core/network_manager.py` adapter/backend health — `feat(wlan): add adapter and connection manager`
 - [x] T20 `core/wifi_scanner.py` merge/dedupe/sort/hidden/throttle/cancel — `feat(scan): implement network scan service`
-- [ ] T21 `tests/test_scanner.py` mocked merge/sort/hidden/cancel — `test(scan): cover scan service with mocks`
+- [x] T21 `tests/test_scanner.py` mocked merge/sort/hidden/cancel — `test(scan): cover scan service with mocks`
 - [ ] T22 `core/saved_profiles.py` enumerate + security metadata — `feat(profiles): enumerate saved Wi-Fi profiles`
 - [ ] T23 `core/password_recovery.py` safe per-profile retrieval — `feat(profiles): add safe password retrieval`
 - [ ] T24 `tests/test_password_recovery.py` success/denied/no-key/no-log — `test(profiles): cover password recovery paths`
@@ -100,3 +100,6 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | `python -m pytest -q tests/test_models.py` | 5 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_backend.py` | 6 passed |
 | 2026-12-04 | Native API live probe (real adapter) | 6 interfaces/profile-key reads OK; 9 networks with BSSID/channel/frequency |
+| 2026-12-04 | `python -m pytest -q tests/test_netsh_backend.py` | 6 passed |
+| 2026-12-04 | `python -m pytest -q tests/test_scanner.py tests/test_network_manager.py` | 16 passed |
+| 2026-12-04 | `python -m pytest -q` | 71 passed |
