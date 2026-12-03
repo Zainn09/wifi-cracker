@@ -34,6 +34,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - Generator export streams in UTF-8 with newline writes, emits progress every 1,000 lines,
   enforces the candidate cap before touching disk and atomically replaces the target so a
   cancelled export leaves no partial file.
+- `DictionaryManager` inspects and cleans dictionaries line by line with encoding detection,
+  trimming, validation, length filters and compact-hash de-duplication; exports are atomic and
+  cancellable with per-thousand-line progress.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
