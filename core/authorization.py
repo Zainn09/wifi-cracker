@@ -169,6 +169,29 @@ class AuthorizationManager:
         with self._grant_lock:
             return self._grants.pop(token_value, None) is not None
 
+    def peek(self, token_value: str) -> AuthorizationToken:
+        """Return the token without spending it (used for pre-flight checks)."""
+        with self._grant_lock:
+            now = self._clock()
+            grant = self._grants.get(token_value or "")
+            if grant is None:
+                raise AuthorizationError(
+                    "This authorization is unknown, revoked, or has expired.",
+                    code="unknown_token",
+                )
+            if grant.used:
+                raise AuthorizationError(
+                    "This authorization was already used. Authorize the check again.",
+                    code="token_used",
+                )
+            if now >= grant.expires_at_monotonic:
+                self._grants.pop(token_value, None)
+                raise AuthorizationError(
+                    "This authorization has expired. Authorize the check again.",
+                    code="token_expired",
+                )
+            return grant.token
+
     # ------------------------------------------------------------------ status
     def remaining_attempts(self) -> int:
         with self._grant_lock:

@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 33 / 59 tasks
+- **Completed:** 34 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -54,7 +54,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T31 `tests/test_authorization.py` wrong SSID/expiry/replay/budget — `test(audit): cover authorization gate`
 - [x] T32 `core/offline_auditor.py` candidate analysis + recommendations — `feat(audit): add offline policy auditor`
 - [x] T33 Test proves the offline auditor cannot authenticate — `test(audit): prove offline auditor cannot authenticate`
-- [ ] T34 Gated single-shot live verification with cleanup and cooldown — `feat(audit): add gated single-candidate verification`
+- [x] T34 Gated single-shot live verification with cleanup and cooldown — `feat(audit): add gated single-candidate verification`
 - [ ] T35 `tests/test_live_verify.py` fake backend success/fail/timeout/cleanup — `test(audit): cover live verification with fake backend`
 
 ## M6 — UI foundation

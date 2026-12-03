@@ -42,6 +42,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - `OfflineAuditor` scores candidates heuristically (length, classes, common/sequence/repeat
   penalties), streams with cancellation and returns counts plus policy recommendations. It holds
   no backend reference and cannot attempt authentication.
+- `LiveVerifier` spends one authorization token, refuses if already connected to the target,
+  creates a uniquely named temporary profile, polls for association, and always disconnects and
+  deletes the profile in `finally`; candidates never enter logs or reports unmasked.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
