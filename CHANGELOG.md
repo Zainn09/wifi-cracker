@@ -29,6 +29,8 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
   normalised security metadata, lookup and summary counts (no credentials).
 - `PasswordRecoveryService` fetches one profile key on demand, returns it only inside a masked
   `Secret`, maps Windows failures to actionable statuses and never caches or logs the value.
+- `GeneratorSettings` builds de-duplicated alphabets from character-set toggles, validates
+  fixed/range lengths, prefix/suffix and exclusions, and estimates spaces with an early cap.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.

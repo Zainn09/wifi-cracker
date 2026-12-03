@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 24 / 59 tasks
+- **Completed:** 25 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -41,7 +41,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T24 `tests/test_password_recovery.py` success/denied/no-key/no-log — `test(profiles): cover password recovery paths`
 
 ## M3 — Password generator
-- [ ] T25 `core/combination_generator.py` charsets/lengths/estimate — `feat(generator): add charset and length engine`
+- [x] T25 `core/combination_generator.py` charsets/lengths/estimate — `feat(generator): add charset and length engine`
 - [ ] T26 Streaming export with progress, cancel and preflight — `feat(generator): stream candidates with progress and cancel`
 - [ ] T27 `tests/test_generator.py` correctness/cancel/file output — `test(generator): cover generation and cancellation`
 
