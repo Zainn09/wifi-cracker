@@ -72,6 +72,11 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
   trim toggle, non-destructive Inspect, streaming Clean & export to an atomic output file,
   live cleaning report (duplicates/blank/invalid/short/long/encoding), 200-line preview,
   progress and cancellation.
+- Authorized Security Audit page: target picker from the latest scan or manual SSID/BSSID,
+  offline/live mode switch, exact-SSID typing plus ownership, single-shot and disconnect
+  attestations, candidate-source selection (generator or dictionary), one-time token limits,
+  offline scoring results, verified-passphrase reveal/copy and automatic candidate/token cleanup
+  when leaving the page.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
