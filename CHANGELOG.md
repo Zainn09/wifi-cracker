@@ -54,6 +54,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - Application shell with 232 px sidebar, lazy page router (Ctrl+1…8), live top-bar adapter chip
   and pulse, full-width status bar, 90 ms task-queue pump, 8 s non-blocking health/profile
   refresh, toast notifications, geometry/last-page persistence and clean shutdown.
+- `main.py` entrypoint: Windows guard, per-session single-instance mutex, DPI setup before Tk,
+  redacted crash log plus error dialog, `--page`/`--geometry`/`--version`, and guaranteed
+  task-cancel/backend-close/window-state save on exit.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
