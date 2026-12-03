@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 21 / 59 tasks
+- **Completed:** 22 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -36,7 +36,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T19 `core/network_manager.py` adapter/backend health — `feat(wlan): add adapter and connection manager`
 - [x] T20 `core/wifi_scanner.py` merge/dedupe/sort/hidden/throttle/cancel — `feat(scan): implement network scan service`
 - [x] T21 `tests/test_scanner.py` mocked merge/sort/hidden/cancel — `test(scan): cover scan service with mocks`
-- [ ] T22 `core/saved_profiles.py` enumerate + security metadata — `feat(profiles): enumerate saved Wi-Fi profiles`
+- [x] T22 `core/saved_profiles.py` enumerate + security metadata — `feat(profiles): enumerate saved Wi-Fi profiles`
 - [ ] T23 `core/password_recovery.py` safe per-profile retrieval — `feat(profiles): add safe password retrieval`
 - [ ] T24 `tests/test_password_recovery.py` success/denied/no-key/no-log — `test(profiles): cover password recovery paths`
 

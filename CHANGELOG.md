@@ -25,6 +25,8 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - `ScanService` normalises scan output: one row per BSSID, strongest duplicate wins with missing
   fields backfilled, connected network first, hidden SSIDs labelled, 15 s auto-scan floor,
   cooperative cancellation and cached-result reporting.
+- `SavedProfileService` lists this user's Windows profiles with connected-first ordering,
+  normalised security metadata, lookup and summary counts (no credentials).
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
