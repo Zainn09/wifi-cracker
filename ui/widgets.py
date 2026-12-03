@@ -561,7 +561,7 @@ class ProgressRow(ctk.CTkFrame):
         self.bar.set(0)
         if indeterminate:
             self.bar.configure(mode="indeterminate")
-            self.bar.start(14)
+            self.bar.start()
         else:
             self.bar.configure(mode="determinate")
             self.bar.stop()

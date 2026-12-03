@@ -59,6 +59,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
   task-cancel/backend-close/window-state save on exit.
 - Dashboard with four live metric cards (connection, nearby networks, saved profiles, open-network
   warning), four quick-action tiles and a rolling, colour-coded recent-activity feed.
+- Available Networks explorer: sortable zebra table (one row per BSSID), live text filter,
+  scan/cancel with progress, cached-result awareness, 15 s-floor auto-refresh, adapter label and
+  a detail panel with security badges, open-network warning and copy actions.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
