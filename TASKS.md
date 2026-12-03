@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 18 / 59 tasks
+- **Completed:** 19 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -33,7 +33,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T16 `core/wlan_api.py` ctypes bindings: interfaces, scan, BSS, current connection — `feat(wlan): bind native Windows WLAN API`
 - [x] T17 `core/wlan_api.py` profiles, plaintext key, set/delete/connect — `feat(wlan): add profile and connection operations`
 - [x] T18 `core/netsh_backend.py` fallback parser — `feat(wlan): add netsh fallback backend`
-- [ ] T19 `core/network_manager.py` adapter/backend health — `feat(wlan): add adapter and connection manager`
+- [x] T19 `core/network_manager.py` adapter/backend health — `feat(wlan): add adapter and connection manager`
 - [ ] T20 `core/wifi_scanner.py` merge/dedupe/sort/hidden/throttle/cancel — `feat(scan): implement network scan service`
 - [ ] T21 `tests/test_scanner.py` mocked merge/sort/hidden/cancel — `test(scan): cover scan service with mocks`
 - [ ] T22 `core/saved_profiles.py` enumerate + security metadata — `feat(profiles): enumerate saved Wi-Fi profiles`

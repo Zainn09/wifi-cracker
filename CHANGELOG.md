@@ -20,6 +20,8 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
   set/delete/connect primitives for gated verification.
 - Backend Protocol with a deterministic in-memory fake used by tests.
 - `netsh` fallback backend with windowless argv-only subprocess calls and locale-tolerant decoding.
+- `NetworkManager` picks the native backend first, falls back to `netsh`, tracks the preferred
+  adapter and exposes connection/profile/scan operations plus a non-throwing health snapshot.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
