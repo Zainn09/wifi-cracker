@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 37 / 59 tasks
+- **Completed:** 38 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -60,7 +60,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 ## M6 — UI foundation
 - [x] T36 `ui/theme.py` palette, fonts, ttk dark styling, DPI — `feat(ui): add theme and typography`
 - [x] T37 `ui/widgets.py` Card/StatCard/NavButton/Badge/Toast/ProgressRow — `feat(ui): add shared widgets`
-- [ ] T38 `ui/app.py` shell, router, status bar, queue pump — `feat(ui): build application shell`
+- [x] T38 `ui/app.py` shell, router, status bar, queue pump — `feat(ui): build application shell`
 - [ ] T39 `main.py` guards, single instance, crash dialog, shutdown — `feat(app): add entrypoint and lifecycle guards`
 
 ## M7 — Views
@@ -109,3 +109,4 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | `python -m pytest -q tests/test_authorization.py` | 10 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_auditor.py` | 6 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_live_verify.py` | 11 passed |
+| 2026-12-04 | UI shell smoke (fake backend, all 8 pages) | 8 pages navigate and close cleanly |

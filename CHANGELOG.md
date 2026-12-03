@@ -51,6 +51,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - Shared widgets: `Card`/`StatCard`, active-state `NavButton`, dot `Badge`, auto-hiding `Toast`,
   `EmptyState`, cancellable `ProgressRow` and a sortable zebra-striped `DataTable` built on
   `ttk.Treeview` for large network/profile/log lists.
+- Application shell with 232 px sidebar, lazy page router (Ctrl+1…8), live top-bar adapter chip
+  and pulse, full-width status bar, 90 ms task-queue pump, 8 s non-blocking health/profile
+  refresh, toast notifications, geometry/last-page persistence and clean shutdown.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
