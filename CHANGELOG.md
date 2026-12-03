@@ -39,6 +39,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
   cancellable with per-thousand-line progress.
 - `AuthorizationManager` gates the one live attempt behind exact SSID typing, ownership/scope
   attestation and a 30-minute single-use token, plus a 5-per-10-minute budget and 30 s cooldown.
+- `OfflineAuditor` scores candidates heuristically (length, classes, common/sequence/repeat
+  penalties), streams with cancellation and returns counts plus policy recommendations. It holds
+  no backend reference and cannot attempt authentication.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.

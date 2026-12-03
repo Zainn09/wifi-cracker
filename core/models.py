@@ -192,9 +192,11 @@ class AuditReport:
     candidates_analyzed: int = 0
     valid_candidates: int = 0
     weak_candidates: int = 0
+    invalid_candidates: int = 0
     status: AuditStatus = AuditStatus.COMPLETED
     message: str = ""
     recommendations: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
     verified_password: Secret | None = None
 
     @property
