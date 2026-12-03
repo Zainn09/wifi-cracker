@@ -57,6 +57,8 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - `main.py` entrypoint: Windows guard, per-session single-instance mutex, DPI setup before Tk,
   redacted crash log plus error dialog, `--page`/`--geometry`/`--version`, and guaranteed
   task-cancel/backend-close/window-state save on exit.
+- Dashboard with four live metric cards (connection, nearby networks, saved profiles, open-network
+  warning), four quick-action tiles and a rolling, colour-coded recent-activity feed.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.

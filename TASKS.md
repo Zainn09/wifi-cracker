@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 39 / 59 tasks
+- **Completed:** 40 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -64,7 +64,7 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T39 `main.py` guards, single instance, crash dialog, shutdown — `feat(app): add entrypoint and lifecycle guards`
 
 ## M7 — Views
-- [ ] T40 Dashboard with live stats and quick actions — `feat(ui): implement dashboard`
+- [x] T40 Dashboard with live stats and quick actions — `feat(ui): implement dashboard`
 - [ ] T41 Available Networks table, search, sort, auto-refresh, details — `feat(ui): implement network explorer`
 - [ ] T42 Saved Passwords list, reveal/copy, per-profile errors — `feat(ui): implement saved password recovery`
 - [ ] T43 Password Generator controls, estimate, export, progress — `feat(ui): implement password generator`
@@ -112,3 +112,4 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | UI shell smoke (fake backend, all 8 pages) | 8 pages navigate and close cleanly |
 | 2026-12-04 | `python main.py --smoke --allow-multiple` | exit 0, no crash log |
 | 2026-12-04 | Mutex double-acquire check | first True, second False |
+| 2026-12-04 | Dashboard smoke (fake backend) | connection/profile stats render, no errors |
