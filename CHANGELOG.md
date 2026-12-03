@@ -68,6 +68,10 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - Password Generator page: charset/affix/exclusion controls, range or fixed lengths, live
   upper-bound estimate with cap enforcement, 200-line preview, and streamed export with
   overwrite/large-file confirmations, determinate progress and cancellation.
+- Dictionary tab inside the generator: file picker (.txt/.lst/.dict, 200 MB cap), length filters,
+  trim toggle, non-destructive Inspect, streaming Clean & export to an atomic output file,
+  live cleaning report (duplicates/blank/invalid/short/long/encoding), 200-line preview,
+  progress and cancellation.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
