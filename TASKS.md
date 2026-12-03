@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 9 / 59 tasks
+- **Completed:** 12 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -22,9 +22,9 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T07 `tests/test_logger.py` proves secrets never persist — `test(logging): prove secrets are redacted`
 - [x] T08 `utils/validators.py` SSID/key/length/BSSID/file validation — `feat(utils): add input validators`
 - [x] T09 `tests/test_validators.py` — `test(utils): cover validators`
-- [ ] T10 `utils/security.py` masking + timed clipboard — `feat(security): add masking and safe clipboard`
-- [ ] T11 `utils/threading_utils.py` cancellable single-flight task runner — `feat(threading): add cancellable task runner`
-- [ ] T12 `tests/test_threading.py` duplicate/cancel/shutdown paths — `test(threading): cover task runner`
+- [x] T10 `utils/security.py` masking + timed clipboard — `feat(security): add masking and safe clipboard`
+- [x] T11 `utils/threading_utils.py` cancellable single-flight task runner — `feat(threading): add cancellable task runner`
+- [x] T12 `tests/test_threading.py` duplicate/cancel/shutdown paths — `test(threading): cover task runner`
 - [ ] T13 `utils/windows_permissions.py` OS guard, admin detection, capability report — `feat(platform): add Windows permission helpers`
 
 ## M2 — WLAN backend and scanning
@@ -95,3 +95,5 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | `python -m pytest -q tests/test_config.py` | 10 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_logger.py` | 8 passed |
 | 2026-12-04 | `python -m pytest -q tests/test_validators.py` | 8 passed |
+| 2026-12-04 | `python -m pytest -q tests/test_security.py` | 6 passed |
+| 2026-12-04 | `python -m pytest -q tests/test_threading.py` | 6 passed |

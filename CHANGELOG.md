@@ -12,6 +12,9 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
 - Config unit tests (10 passing).
 - Redacting activity logger with bounded memory buffer, rotating file and live listeners.
 - SSID/passphrase/length/BSSID/file validators with unit tests.
+- Credential masking (`Secret`), clipboard copy with automatic clearing and test double.
+- Cancellable, single-flight background task runner with a UI event queue.
+- Windows platform/permission detection helpers.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
