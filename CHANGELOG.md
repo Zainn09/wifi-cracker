@@ -19,6 +19,7 @@ All notable changes to WiFi Explorer. Format based on Keep a Changelog.
   frequency merge, current connection, profile listing and plaintext key retrieval, plus
   set/delete/connect primitives for gated verification.
 - Backend Protocol with a deterministic in-memory fake used by tests.
+- `netsh` fallback backend with windowless argv-only subprocess calls and locale-tolerant decoding.
 
 ### Security
 - Runtime `data/config.json` and log files are git-ignored; no secrets are stored in config.
