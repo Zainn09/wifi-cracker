@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "appearance": "dark",
+  "auto_scan": false,
+  "scan_interval_seconds": 30,
+  "log_level": "INFO",
+  "clipboard_clear_seconds": 30,
+  "max_generator_candidates": 5000000,
+  "confirm_large_exports": true,
+  "window_geometry": "",
+  "last_page": "dashboard"
+}
