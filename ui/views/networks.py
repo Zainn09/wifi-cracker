@@ -6,6 +6,7 @@ from datetime import datetime
 
 import customtkinter as ctk
 
+from core.app_state import StateSnapshot
 from core.models import ScanResult, SecurityType, WifiNetwork, signal_label
 from ui import theme
 from ui.views.base import BaseView
@@ -35,10 +36,12 @@ class NetworksView(BaseView):
         self._auto_after: str | None = None
         self._hide_token = 0
         self._scanned_at: datetime | None = None
+        self._last_scan_ref: ScanResult | None = None
+        self._state_listening = False
         self._build()
-        result = app.services.scan.last_result
-        if result is not None:
-            self._render_result(result)
+        initial_scan = app.app_state.snapshot().scan or app.services.scan.last_result
+        if initial_scan is not None:
+            self._apply_scan(initial_scan)
 
     # ------------------------------------------------------------------ layout
     def _build(self) -> None:
@@ -160,12 +163,25 @@ class NetworksView(BaseView):
     # ------------------------------------------------------------------ lifecycle
     def on_show(self) -> None:
         self.app.set_page_subtitle(self.subtitle)
+        if not self._state_listening:
+            self.app.app_state.add_listener(self._on_state)
+            self._state_listening = True
+        snapshot = self.app.app_state.snapshot()
+        if snapshot.scan is not None and snapshot.scan is not self._last_scan_ref:
+            self._apply_scan(snapshot.scan)
         self._schedule_auto()
         if not self._networks:
             self._start_scan(force=False)
 
     def on_hide(self) -> None:
+        if self._state_listening:
+            self.app.app_state.remove_listener(self._on_state)
+            self._state_listening = False
         self._cancel_auto()
+
+    def _on_state(self, snapshot: StateSnapshot) -> None:
+        if snapshot.scan is not None and snapshot.scan is not self._last_scan_ref:
+            self._apply_scan(snapshot.scan)
 
     def on_settings_changed(self) -> None:
         enabled = bool(self.app.settings.auto_scan)
@@ -182,6 +198,11 @@ class NetworksView(BaseView):
         if action == "search":
             self.search.focus_set()
             return True
+        if action == "escape":
+            if str(self.search_var.get()):
+                self.search_var.set("")
+                return True
+            return False
         return False
 
     def rescan(self) -> None:
@@ -246,7 +267,8 @@ class NetworksView(BaseView):
 
         self.after(delay_ms, hide)
 
-    def _render_result(self, result: ScanResult) -> None:
+    def _apply_scan(self, result: ScanResult) -> None:
+        self._last_scan_ref = result
         self._networks = list(result.networks)
         self._scanned_at = result.scanned_at
         adapter = result.adapter
@@ -265,6 +287,10 @@ class NetworksView(BaseView):
             else "No networks match the filter."
         )
         self._apply_filter()
+
+    def _render_result(self, result: ScanResult) -> None:
+        self._apply_scan(result)
+        self.app.app_state.set_scan(result)
         self.app.set_last_scan(result.scanned_at or "No scan yet")
         if result.warnings:
             self.app.logger.warning(
@@ -436,7 +462,19 @@ class NetworksView(BaseView):
             fg_color=theme.RAISED,
             hover_color=theme.HOVER,
             font=self.fonts.small_bold,
-        ).grid(row=0, column=1)
+        ).grid(row=0, column=1, padx=(0, 6))
+        ctk.CTkButton(
+            buttons,
+            text="Audit network",
+            command=lambda net=network: self.app.open_audit_for(net),
+            width=112,
+            height=30,
+            corner_radius=7,
+            fg_color=theme.ACCENT,
+            hover_color=theme.ACCENT_HOVER,
+            text_color=theme.WHITE,
+            font=self.fonts.small_bold,
+        ).grid(row=0, column=2)
 
     def _copy(self, value: str, label: str) -> None:
         if not value:

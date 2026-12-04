@@ -4,7 +4,7 @@ Live implementation tracker. Every commit checks off exactly the task(s) it comp
 Full design rationale: `docs/ARCHITECTURE.md` · Rules and limits: `docs/SECURITY.md`.
 
 - **Status:** in progress
-- **Completed:** 49 / 59 tasks
+- **Completed:** 57 / 59 tasks
 - **Last updated:** 2026-12-04
 
 Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -76,17 +76,17 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] T49 About version, scope, disclaimers, license - `feat(ui): implement about page`
 
 ## M8 — Integration and QA
-- [ ] T50 Shared `AppState` wiring across dashboard/scanner/profiles — `feat(app): integrate shared state across views`
-- [ ] T51 Cross-view flows and scan→audit guard — `feat(app): wire cross-view workflows`
-- [ ] T52 Keyboard shortcuts, empty/error/busy states, min size polish — `polish(ui): refine interaction states`
-- [ ] T53 `tests/test_smoke_gui.py` navigate all 8 pages — `test(ui): add navigation smoke test`
-- [ ] T54 Full pytest run green, results recorded — `test: achieve green suite and record results`
+- [x] T50 Shared `AppState` wiring across dashboard/scanner/profiles — `feat(app): integrate shared state across views`
+- [x] T51 Cross-view flows and scan→audit guard — `feat(app): wire cross-view workflows`
+- [x] T52 Keyboard shortcuts, empty/error/busy states, min size polish — `polish(ui): refine interaction states`
+- [x] T53 `tests/test_smoke_gui.py` navigate all 8 pages — `test(ui): add navigation smoke test`
+- [x] T54 Full pytest run green, results recorded — `test: achieve green suite and record results`
 - [ ] T55 Manual live pass: scan, recovery, generation, offline audit, log grep — `test(manual): verify against live adapter`
 
 ## M9 — Documentation and release
-- [ ] T56 Complete `README.md` — `docs: write complete README`
-- [ ] T57 `docs/SECURITY.md`, `docs/TROUBLESHOOTING.md`, `docs/PACKAGING.md` — `docs: add security and operations guides`
-- [ ] T58 `build.spec`, `run.ps1`, PyInstaller instructions — `build: add PyInstaller packaging`
+- [x] T56 Complete `README.md` — `docs: write complete README`
+- [x] T57 `docs/SECURITY.md`, `docs/TROUBLESHOOTING.md`, `docs/PACKAGING.md` — `docs: add security and operations guides`
+- [x] T58 `build.spec`, `run.ps1`, PyInstaller instructions — `build: add PyInstaller packaging`
 - [ ] T59 Final ledger/changelog sweep, v1.0.0 tag — `chore(release): v1.0.0`
 
 ## Verification log
@@ -122,3 +122,32 @@ Legend: `[ ]` pending · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-04 | Activity Logs smoke | live refresh, search/level/category filters, copy, export, clear, no errors |
 | 2026-12-04 | Settings smoke | save/reload config, runtime logger/clipboard/auto-scan sync, reset defaults |
 | 2026-12-04 | About smoke | diagnostics copy, license viewer/copy, on-hide close, no errors |
+| 2026-12-04 | `python -m pytest -q tests/test_app_state.py` | 4 passed |
+| 2026-12-04 | `.\.venv\Scripts\python.exe -m pytest -q` (after T51 + AppState rename fix) | 139 passed, exit 0 |
+| 2026-12-04 | `.\.venv\Scripts\python.exe main.py --smoke --allow-multiple` | exit 0 (after AppState name-conflict fix) |
+| 2026-12-04 | `.\.venv\Scripts\python.exe -m pytest -q tests/test_smoke_gui.py` | 1 passed |
+| 2026-12-04 | T52 polish | Ctrl+F search shortcut + Escape clears search in Networks/Passwords/Logs |
+| 2026-12-04 | `.\.venv\Scripts\python.exe -m pytest -q` (full suite) | 140 passed, exit 0 |
+
+## Run commands (Windows / PowerShell)
+
+```powershell
+# From project root
+cd C:\Users\A.Rehman\Downloads\wifi
+
+# Run with project venv (recommended)
+.\.venv\Scripts\python.exe main.py
+
+# Or activate venv then run
+.\.venv\Scripts\Activate.ps1
+python main.py
+
+# Helper script
+.\run.ps1
+
+# Smoke test
+.\.venv\Scripts\python.exe main.py --smoke --allow-multiple
+
+# Full tests
+.\.venv\Scripts\python.exe -m pytest -q
+```

@@ -6,12 +6,11 @@ from dataclasses import dataclass
 
 import customtkinter as ctk
 
-from core.models import SecurityType
+from core.app_state import StateSnapshot
 from ui import theme
 from ui.views.base import BaseView
 from ui.widgets import Badge, Card, StatCard
 from utils.logger import LogEntry
-from utils.threading_utils import KIND_ERROR, KIND_RESULT, TaskEvent
 
 _STATUS_COLOR = {
     "success": theme.SUCCESS,
@@ -68,6 +67,7 @@ class DashboardView(BaseView):
         self._activity_after: str | None = None
         self._activity_signature = None
         self._connected_ssid = ""
+        self._state_listening = False
         self._build()
 
     # ------------------------------------------------------------------ layout
@@ -217,10 +217,17 @@ class DashboardView(BaseView):
     # ------------------------------------------------------------------ data
     def on_show(self) -> None:
         self.app.set_page_subtitle(self.subtitle)
-        self.refresh()
+        if not self._state_listening:
+            self.app.app_state.add_listener(self._on_state)
+            self._state_listening = True
+        self._apply_state(self.app.app_state.snapshot())
+        self.app.refresh_shared_state()
         self._schedule_activity_refresh()
 
     def on_hide(self) -> None:
+        if self._state_listening:
+            self.app.app_state.remove_listener(self._on_state)
+            self._state_listening = False
         if self._activity_after is not None:
             try:
                 self.after_cancel(self._activity_after)
@@ -229,51 +236,28 @@ class DashboardView(BaseView):
             self._activity_after = None
 
     def refresh(self) -> None:
-        self.app.start_task("dashboard:status", self._status_worker)
+        self.app.refresh_shared_state(force_profiles=True)
 
-    def _status_worker(self, _context) -> dict:
-        snapshot: dict = {
-            "health": self.app.services.manager.health(),
-            "profiles": None,
-            "profiles_connected": 0,
-            "scan": self.app.services.scan.last_result,
-        }
-        try:
-            profiles = self.app.services.profiles.list_profiles()
-            snapshot["profiles"] = len(profiles)
-            snapshot["profiles_connected"] = sum(1 for row in profiles if row.is_connected)
-        except Exception:
-            snapshot["profiles"] = None
-        return snapshot
+    def _on_state(self, snapshot: StateSnapshot) -> None:
+        self._apply_state(snapshot)
 
-    def handle_task_event(self, event: TaskEvent) -> None:
-        if event.key != "dashboard:status":
-            return
-        if event.kind == KIND_RESULT:
-            self._apply_snapshot(event.payload or {})
-        elif event.kind == KIND_ERROR:
-            self.actions_card.subtitle_label.configure(
-                text=f"Status check failed: {event.error}", text_color=theme.WARN
-            )
-
-    def _apply_snapshot(self, snapshot: dict) -> None:
-        health = snapshot.get("health") or {}
-        scan = snapshot.get("scan")
-        connected = health.get("connected")
-        adapter = health.get("adapter")
+    def _apply_state(self, snapshot: StateSnapshot) -> None:
+        health = snapshot.health or {}
+        scan = snapshot.scan
+        connected = snapshot.connected
+        adapter = snapshot.adapter
         error = health.get("error")
 
-        profile_count = snapshot.get("profiles")
-        if profile_count is not None:
+        if snapshot.profiles_loaded:
             self.profiles_card.set_value(
-                f"{profile_count:,}",
-                f"{snapshot.get('profiles_connected', 0)} connected · keys stay masked",
+                f"{snapshot.profile_count:,}",
+                f"{snapshot.connected_profiles} connected · keys stay masked",
             )
-            self.app.set_profile_count(profile_count)
+            self.app.set_profile_count(snapshot.profile_count)
         else:
-            self.profiles_card.set_value("—", "Profile list unavailable.")
+            self.profiles_card.set_value("—", "Reading profiles saved on this PC…")
 
-        networks = list(getattr(scan, "networks", []) or [])
+        networks = list(snapshot.networks)
         if scan is not None:
             band_counts: dict[str, int] = {}
             for network in networks:
@@ -281,9 +265,9 @@ class DashboardView(BaseView):
             detail = " · ".join(
                 f"{count} on {band}" for band, count in sorted(band_counts.items())
             ) or "No access points in the last scan."
-            self.networks_card.set_value(f"{len(networks):,}", detail)
+            self.networks_card.set_value(f"{snapshot.network_count:,}", detail)
             self.app.set_last_scan(scan.scanned_at or "No scan yet")
-            open_networks = [n for n in networks if n.security is SecurityType.OPEN]
+            open_networks = snapshot.open_networks
             if open_networks:
                 names = ", ".join(network.display_ssid for network in open_networks[:2])
                 suffix = "…" if len(open_networks) > 2 else ""
@@ -330,10 +314,20 @@ class DashboardView(BaseView):
     def _schedule_activity_refresh(self) -> None:
         if self._activity_after is not None:
             return
+        try:
+            if not self.winfo_exists():
+                return
+        except Exception:
+            return
         self._activity_after = self.after(1800, self._activity_tick)
 
     def _activity_tick(self) -> None:
         self._activity_after = None
+        try:
+            if not self.winfo_exists():
+                return
+        except Exception:
+            return
         self._render_activity()
         if self.winfo_ismapped():
             self._schedule_activity_refresh()

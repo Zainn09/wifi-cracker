@@ -232,6 +232,11 @@ class LogsView(BaseView):
         if action == "copy":
             self.copy_selected()
             return True
+        if action == "escape":
+            if str(self.search_var.get()):
+                self.search_var.set("")
+                return True
+            return False
         return False
 
     # ------------------------------------------------------------------ filters

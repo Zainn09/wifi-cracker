@@ -11,6 +11,7 @@ import re
 import traceback
 from dataclasses import dataclass
 from datetime import datetime
+from pathlib import Path
 from typing import Callable
 
 import customtkinter as ctk
@@ -23,6 +24,7 @@ from config import (
     MIN_WINDOW_HEIGHT,
     MIN_WINDOW_WIDTH,
 )
+from core.app_state import AppState, StateSnapshot
 from core.authorization import AuthorizationManager
 from core.combination_generator import GeneratorSettings
 from core.dictionary_manager import DictionaryManager
@@ -191,7 +193,6 @@ class App(ctk.CTk):
         self._pulse_on = True
         self._worker_text = ""
         self._health_enabled = bool(enable_health)
-        self._profiles_requested = False
         self._health_error_logged = False
         self.platform = platform_info()
 
@@ -202,6 +203,9 @@ class App(ctk.CTk):
             self.manager = services.manager
         # The verifier must share the same authorization object as the audit view.
         self.services.verifier = LiveVerifier(self.services.manager, self.services.authorization)
+        self.app_state = AppState()
+        if self.services.scan.last_result is not None:
+            self.app_state.set_scan(self.services.scan.last_result, notify=False)
         self.clipboard = ClipboardGuard(self, self.settings.clipboard_clear_seconds)
         self.logger = ActivityLogger(min_level=self.settings.log_level)
         self.logger.log(
@@ -215,6 +219,8 @@ class App(ctk.CTk):
         self._apply_geometry(geometry)
         self._bind_shortcuts()
         self.protocol("WM_DELETE_WINDOW", self.close)
+        self.app_state.add_listener(self._on_state_changed)
+        self._on_state_changed(self.app_state.snapshot())
 
         initial = start_page or self.settings.last_page or "dashboard"
         self.show_page(initial)
@@ -419,6 +425,11 @@ class App(ctk.CTk):
             parent, text="·", font=self.fonts.tiny, text_color=theme.FAINT
         ).grid(row=0, column=column, pady=6)
 
+    def _on_state_changed(self, snapshot: StateSnapshot) -> None:
+        self.set_last_scan(snapshot.last_scan or "No scan yet")
+        if snapshot.profiles_loaded:
+            self.set_profile_count(snapshot.profile_count)
+
     # ------------------------------------------------------------------ routing
     def show_page(self, key: str) -> None:
         spec = PAGES_BY_KEY.get(key) or PAGES_BY_KEY["dashboard"]
@@ -486,6 +497,39 @@ class App(ctk.CTk):
     def get_view(self, key: str) -> BaseView | None:
         return self._views.get(key)
 
+    # ------------------------------------------------------------------ cross-view flows
+    def open_audit_for(self, network) -> None:
+        """Navigate to Authorized Security Audit and pre-select a scanned network."""
+        self.show_page("audit")
+        view = self.get_view("audit")
+        handler = getattr(view, "select_network", None)
+        if callable(handler):
+            handler(network)
+
+    def open_audit_with_dictionary(self, path: Path) -> None:
+        """Navigate to Authorized Security Audit with a dictionary file pre-selected."""
+        self.show_page("audit")
+        view = self.get_view("audit")
+        handler = getattr(view, "use_dictionary", None)
+        if callable(handler):
+            handler(path)
+
+    def open_audit_with_generator(self) -> None:
+        """Navigate to Authorized Security Audit using the current generator settings."""
+        self.show_page("audit")
+        view = self.get_view("audit")
+        handler = getattr(view, "use_generator", None)
+        if callable(handler):
+            handler()
+
+    def open_generator_tab(self, tab: str = "Generator") -> None:
+        """Navigate to Password Generator and focus either Generator or Dictionary."""
+        self.show_page("generator")
+        view = self.get_view("generator")
+        handler = getattr(view, "select_tab", None)
+        if callable(handler):
+            handler(tab)
+
     # ------------------------------------------------------------------ services
     def start_task(self, key: str, worker: Callable) -> bool:
         started = self.tasks.submit(key, worker)
@@ -515,10 +559,25 @@ class App(ctk.CTk):
         text = "Profiles: —" if count is None else f"Profiles: {int(count):,}"
         self.profile_count_label.configure(text=text)
 
-    def refresh_profile_count(self) -> None:
+    def refresh_profiles(self, *, force: bool = False) -> None:
         if self._closing or self.tasks.is_running("app:profiles"):
             return
+        if not force and self.app_state.profiles_loaded:
+            return
         self.tasks.submit("app:profiles", self._profiles_worker)
+
+    def refresh_profile_count(self) -> None:
+        self.refresh_profiles(force=True)
+
+    def refresh_health(self) -> None:
+        if self._closing or self.tasks.is_running("app:health"):
+            return
+        self.tasks.submit("app:health", self._health_worker)
+
+    def refresh_shared_state(self, *, force_profiles: bool = False) -> None:
+        """Refresh health and the profile list without starting a scan."""
+        self.refresh_health()
+        self.refresh_profiles(force=force_profiles)
 
     # ------------------------------------------------------------------ preferences
     @property
@@ -590,9 +649,11 @@ class App(ctk.CTk):
         elif event.key == "app:profiles":
             if event.kind == KIND_RESULT:
                 try:
-                    self.set_profile_count(int(event.payload))
-                except (TypeError, ValueError):
-                    self.set_profile_count(None)
+                    profiles = list(event.payload or [])
+                except TypeError:
+                    profiles = []
+                self.app_state.set_profiles(profiles)
+                self.set_profile_count(len(profiles))
             elif event.kind == KIND_ERROR:
                 self.set_profile_count(None)
                 self.logger.debug("PROFILES", "Profile count unavailable.")
@@ -602,6 +663,7 @@ class App(ctk.CTk):
             )
 
     def _apply_health(self, health: dict) -> None:
+        self.app_state.set_health(health)
         error = str(health.get("error") or "")
         adapter = health.get("adapter")
         connected = health.get("connected")
@@ -634,8 +696,8 @@ class App(ctk.CTk):
     def _health_worker(self, _context) -> dict:
         return self.services.manager.health()
 
-    def _profiles_worker(self, _context) -> int:
-        return len(self.services.profiles.list_profiles())
+    def _profiles_worker(self, _context) -> list:
+        return self.services.profiles.list_profiles()
 
     def _schedule_health(self, delay_ms: int | None = None) -> None:
         if not self._health_enabled or self._closing:
@@ -645,11 +707,8 @@ class App(ctk.CTk):
     def _health_tick(self) -> None:
         if self._closing or not self._health_enabled:
             return
-        if not self.tasks.is_running("app:health"):
-            self.tasks.submit("app:health", self._health_worker)
-        if not self._profiles_requested:
-            self._profiles_requested = True
-            self.refresh_profile_count()
+        self.refresh_health()
+        self.refresh_profiles()
         self._schedule_health()
 
     def _schedule_pulse(self) -> None:
@@ -676,6 +735,8 @@ class App(ctk.CTk):
         self.bind_all("<Control-r>", lambda _event: self.rescan())
         self.bind_all("<Control-R>", lambda _event: self.rescan())
         self.bind_all("<F5>", lambda _event: self.rescan())
+        self.bind_all("<Control-f>", lambda _event: self._shortcut_action("search"))
+        self.bind_all("<Control-F>", lambda _event: self._shortcut_action("search"))
         self.bind_all("<Control-q>", lambda _event: self.close())
         self.bind_all("<Escape>", self._on_escape)
 
@@ -686,6 +747,15 @@ class App(ctk.CTk):
             handler()
             return
         self.toast.show("Open Available Networks to scan for Wi-Fi.", kind="info")
+
+    def _shortcut_action(self, action: str) -> None:
+        view = self.current_view()
+        handler = getattr(view, "on_shortcut", None)
+        if callable(handler):
+            try:
+                handler(action)
+            except Exception:
+                self._log_ui_error("shortcut", self._current_key)
 
     def _on_escape(self, _event=None) -> None:
         view = self.current_view()
@@ -766,10 +836,29 @@ class App(ctk.CTk):
             detail=f"page={key}\n{traceback.format_exc(limit=4)}",
         )
 
+    def report_callback_exception(self, exc, val, tb):  # type: ignore[override]
+        # During shutdown, Tk/CTk may fire pending `after` callbacks after
+        # widgets are destroyed. Ignore those noisy Tcl errors on exit.
+        if getattr(self, "_closing", False):
+            try:
+                import tkinter as _tk
+
+                if isinstance(val, _tk.TclError):
+                    return
+            except Exception:
+                return
+        super().report_callback_exception(exc, val, tb)
+
     def close(self) -> None:
         if self._closing:
             return
         self._closing = True
+        try:
+            current = self.current_view
+            if current is not None:
+                current.on_hide()
+        except Exception:
+            pass
         for identifier in list(self._after_ids):
             try:
                 self.after_cancel(identifier)
@@ -795,6 +884,10 @@ class App(ctk.CTk):
         except Exception:
             pass
         self.logger.log("SYSTEM", "Session ended.", status="info")
+        try:
+            self.logger.close()
+        except Exception:
+            pass
         try:
             self.destroy()
         except Exception:

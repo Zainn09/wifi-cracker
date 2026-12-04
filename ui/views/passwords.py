@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import customtkinter as ctk
 
+from core.app_state import StateSnapshot
 from core.models import RecoveryResult, SavedProfile
 from ui import theme
 from ui.views.base import BaseView
@@ -37,6 +38,7 @@ class PasswordsView(BaseView):
         self._selected: SavedProfile | None = None
         self._pending_action = ""
         self._list_loaded = False
+        self._state_listening = False
         self._build()
 
     # ------------------------------------------------------------------ layout
@@ -140,14 +142,39 @@ class PasswordsView(BaseView):
     # ------------------------------------------------------------------ lifecycle
     def on_show(self) -> None:
         self.app.set_page_subtitle(self.subtitle)
+        if not self._state_listening:
+            self.app.app_state.add_listener(self._on_state)
+            self._state_listening = True
+        snapshot = self.app.app_state.snapshot()
+        if not self._list_loaded and snapshot.profiles_loaded:
+            self._apply_profiles(list(snapshot.profiles))
         if not self._list_loaded:
             self.refresh()
 
     def on_hide(self) -> None:
+        if self._state_listening:
+            self.app.app_state.remove_listener(self._on_state)
+            self._state_listening = False
         self._secrets.clear()
         self._revealed = False
         self._busy = False
         self._render_detail()
+
+    def _on_state(self, snapshot: StateSnapshot) -> None:
+        if snapshot.profiles_loaded and not self._busy:
+            profiles = list(snapshot.profiles)
+            if profiles != self._profiles or not self._list_loaded:
+                self._apply_profiles(profiles)
+
+    def _apply_profiles(self, profiles: list[SavedProfile]) -> None:
+        self._profiles = profiles
+        self._list_loaded = True
+        self._apply_filter()
+        if self._selected_name:
+            self._selected = next(
+                (p for p in self._profiles if p.name == self._selected_name), None
+            )
+            self._render_detail()
 
     def on_shortcut(self, action: str) -> bool:
         if action == "search":
@@ -156,6 +183,11 @@ class PasswordsView(BaseView):
         if action == "refresh":
             self.refresh()
             return True
+        if action == "escape":
+            if str(self.search_var.get()):
+                self.search_var.set("")
+                return True
+            return False
         return False
 
     # ------------------------------------------------------------------ list
@@ -182,9 +214,9 @@ class PasswordsView(BaseView):
     def _handle_list_event(self, event: TaskEvent) -> None:
         if event.kind == KIND_RESULT:
             self.refresh_button.configure(state="normal")
-            self._profiles = list(event.payload or [])
-            self._list_loaded = True
-            self._apply_filter()
+            profiles = list(event.payload or [])
+            self._apply_profiles(profiles)
+            self.app.app_state.set_profiles(profiles)
             self.progress.finish(f"{len(self._profiles):,} saved profile(s).")
             self.after(1400, self.progress.hide)
             self.app.set_profile_count(len(self._profiles))
@@ -193,11 +225,6 @@ class PasswordsView(BaseView):
                 f"Enumerated {len(self._profiles):,} saved profile(s).",
                 status="success",
             )
-            if self._selected_name:
-                self._selected = next(
-                    (p for p in self._profiles if p.name == self._selected_name), None
-                )
-                self._render_detail()
         elif event.kind == KIND_ERROR:
             self.refresh_button.configure(state="normal")
             self._list_loaded = False

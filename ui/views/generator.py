@@ -105,6 +105,15 @@ class GeneratorView(BaseView):
         self._build_generator(self.generator_panel)
         self._build_dictionary(self.dictionary_panel)
 
+    def select_tab(self, value: str) -> None:
+        target = "Dictionary" if value == "Dictionary" else "Generator"
+        self.tabs.set(target)
+        self._switch_tab(target)
+
+    def _send_to_audit(self) -> None:
+        """Open the audit view with the current generator settings as source."""
+        self.app.open_audit_with_generator()
+
     def _switch_tab(self, value: str) -> None:
         if value == "Dictionary":
             self.generator_panel.grid_remove()
@@ -182,16 +191,32 @@ class GeneratorView(BaseView):
         )
         self.preview_box.configure(state="disabled")
 
+        footer = ctk.CTkFrame(self.preview_card.body, fg_color=theme.TRANSPARENT)
+        footer.grid(row=2, column=0, sticky="ew", pady=(10, 0))
+        footer.grid_columnconfigure(0, weight=1)
         self.summary_label = ctk.CTkLabel(
-            self.preview_card.body,
+            footer,
             text="",
             font=self.fonts.small,
             text_color=theme.FAINT,
             anchor="w",
             justify="left",
-            wraplength=520,
+            wraplength=420,
         )
-        self.summary_label.grid(row=2, column=0, sticky="ew", pady=(10, 0))
+        self.summary_label.grid(row=0, column=0, sticky="ew")
+        self.audit_list_button = ctk.CTkButton(
+            footer,
+            text="Use in Audit",
+            command=self._send_to_audit,
+            width=112,
+            height=28,
+            corner_radius=8,
+            fg_color=theme.RAISED,
+            hover_color=theme.HOVER,
+            text_color=theme.TEXT,
+            font=self.fonts.small_bold,
+        )
+        self.audit_list_button.grid(row=0, column=1, padx=(10, 0), sticky="e")
 
     # ------------------------------------------------------------------ dictionary
     def _build_dictionary(self, parent) -> None:
@@ -276,7 +301,21 @@ class GeneratorView(BaseView):
             font=self.fonts.small_bold,
             state="disabled",
         )
-        self.dict_clean_button.grid(row=0, column=4)
+        self.dict_clean_button.grid(row=0, column=4, padx=(0, 6))
+        self.dict_audit_button = ctk.CTkButton(
+            filters,
+            text="Use in Audit",
+            command=self._send_dictionary_to_audit,
+            width=102,
+            height=30,
+            corner_radius=8,
+            fg_color=theme.RAISED,
+            hover_color=theme.HOVER,
+            text_color=theme.TEXT,
+            font=self.fonts.small_bold,
+            state="disabled",
+        )
+        self.dict_audit_button.grid(row=0, column=5)
 
         body = ctk.CTkFrame(parent, fg_color=theme.TRANSPARENT)
         body.grid(row=1, column=0, sticky="nsew")
@@ -389,9 +428,18 @@ class GeneratorView(BaseView):
         self._dict_output = None
         self.dict_path_label.configure(text=str(self._dict_path))
         self.dict_clean_button.configure(state="normal")
+        self.dict_audit_button.configure(state="normal")
         self._render_dict_preview([])
         self._render_dict_stats(None)
         self.inspect_dictionary()
+
+    def _send_dictionary_to_audit(self) -> None:
+        """Open the audit view using the cleaned dictionary (or the source)."""
+        path = self._dict_output if self._dict_output and self._dict_output.exists() else self._dict_path
+        if path is None:
+            self.app.toast_message("Choose a dictionary file first.", kind="warning")
+            return
+        self.app.open_audit_with_dictionary(Path(path))
 
     def _dictionary_filters(self) -> tuple[int, int, bool] | None:
         try:
@@ -414,6 +462,9 @@ class GeneratorView(BaseView):
         state = "normal" if enabled else "disabled"
         self.dict_inspect_button.configure(state=state)
         self.dict_clean_button.configure(
+            state=state if self._dict_path is not None else "disabled"
+        )
+        self.dict_audit_button.configure(
             state=state if self._dict_path is not None else "disabled"
         )
 
@@ -553,6 +604,7 @@ class GeneratorView(BaseView):
                     status="info",
                 )
         elif event.kind == KIND_ERROR:
+            self._dict_output = None
             self.dict_progress.fail(f"Dictionary operation failed: {event.error}")
             self.dict_status.configure(
                 text=f"Dictionary operation failed: {event.error}",
@@ -563,6 +615,7 @@ class GeneratorView(BaseView):
                 "DICTIONARY", "Dictionary operation failed.", detail=event.error
             )
         elif event.kind == KIND_CANCELLED:
+            self._dict_output = None
             self.dict_progress.finish("Dictionary operation cancelled.", kind="info")
             self.after(1200, self.dict_progress.hide)
             self.dict_status.configure(

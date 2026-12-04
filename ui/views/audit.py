@@ -16,6 +16,7 @@ from tkinter import filedialog
 import customtkinter as ctk
 
 from config import LIVE_ATTEMPT_BUDGET, MAX_DICTIONARY_BYTES
+from core.app_state import StateSnapshot
 from core.authorization import AuthorizationError, AuthorizationToken
 from core.models import (
     AuditReport,
@@ -77,8 +78,11 @@ class AuditView(BaseView):
         self._source_path: Path | None = None
         self._show_candidate = False
         self._results_dialog: AuditResultsDialog | None = None
+        self._last_scan_ref: ScanResult | None = None
+        self._state_listening = False
+        self._pending_target_key: str = ""
         self._build()
-        self._populate_from_scan(app.services.scan.last_result)
+        self._populate_from_scan(app.app_state.snapshot().scan or app.services.scan.last_result)
         self._apply_mode()
 
     # ------------------------------------------------------------------ layout
@@ -615,7 +619,12 @@ class AuditView(BaseView):
     # ------------------------------------------------------------------ scan
     def on_show(self) -> None:
         self.app.set_page_subtitle(self.subtitle)
-        self._populate_from_scan(self.app.services.scan.last_result)
+        if not self._state_listening:
+            self.app.app_state.add_listener(self._on_state)
+            self._state_listening = True
+        scan = self.app.app_state.snapshot().scan or self.app.services.scan.last_result
+        if scan is not None and scan is not self._last_scan_ref:
+            self._populate_from_scan(scan)
         self._refresh_source_info()
         self._update_limits()
         if not self._networks and not self._scan_requested:
@@ -624,6 +633,9 @@ class AuditView(BaseView):
 
     def on_hide(self) -> None:
         """Drop the candidate and any unused token when the page is left."""
+        if self._state_listening:
+            self.app.app_state.remove_listener(self._on_state)
+            self._state_listening = False
         self._close_results_dialog()
         self._invalidate_token()
         self.candidate_var.set("")
@@ -634,6 +646,10 @@ class AuditView(BaseView):
                 text="••••••••", text_color=theme.MUTED
             )
             self._verified_revealed = False
+
+    def _on_state(self, snapshot: StateSnapshot) -> None:
+        if snapshot.scan is not None and snapshot.scan is not self._last_scan_ref:
+            self._populate_from_scan(snapshot.scan)
 
     def _scan(self) -> None:
         if self._busy:
@@ -657,6 +673,8 @@ class AuditView(BaseView):
     def _populate_from_scan(self, result: ScanResult | None) -> None:
         if result is None:
             return
+        self._last_scan_ref = result
+        previous_target = self._targets.get(self.target_var.get())
         self._networks = list(result.networks)
         self._targets.clear()
         labels: list[str] = []
@@ -675,6 +693,31 @@ class AuditView(BaseView):
         labels.append(_MANUAL)
         self.target_menu.configure(values=labels)
         current = self.target_var.get()
+        if self._pending_target_key:
+            pending_label = next(
+                (
+                    lbl
+                    for lbl, net in self._targets.items()
+                    if net.key == self._pending_target_key
+                ),
+                None,
+            )
+            if pending_label is not None:
+                current = pending_label
+                self.target_var.set(current)
+                self._pending_target_key = ""
+        if current not in labels and previous_target is not None:
+            matched_label = next(
+                (
+                    lbl
+                    for lbl, net in self._targets.items()
+                    if net.key == previous_target.key
+                ),
+                None,
+            )
+            if matched_label is not None:
+                current = matched_label
+                self.target_var.set(current)
         if current not in labels:
             self.target_var.set(labels[0])
         self._on_target_selected()
@@ -744,8 +787,12 @@ class AuditView(BaseView):
             ssid = self.manual_ssid_var.get().strip()
             bssid = self.manual_bssid_var.get().strip()
         else:
+            if not self._targets and self._last_scan_ref is None:
+                self._status("Scan for networks first, then select an audit target.", error=True)
+                return None
             network = self._targets.get(self.target_var.get())
             if network is None:
+                self._status("Select a scanned network target, or switch to Manual entry.", error=True)
                 return None
             ssid = network.ssid
             bssid = network.bssid
@@ -868,6 +915,66 @@ class AuditView(BaseView):
             return
         self._source_path = path
         self._refresh_source_info()
+
+    # ------------------------------------------------------------------ cross-view actions
+    def select_network(self, network) -> None:
+        """Pre-select a scanned network as the audit target."""
+        if network is None:
+            return
+        self._pending_target_key = str(getattr(network, "key", "") or "")
+        # Refresh targets from the latest scan so the label exists when possible.
+        scan = self.app.app_state.snapshot().scan or self.app.services.scan.last_result
+        if scan is not None and scan is not self._last_scan_ref:
+            self._populate_from_scan(scan)
+        self._apply_target_selection(network)
+
+    def _apply_target_selection(self, network) -> bool:
+        matched_label = next(
+            (
+                label
+                for label, item in self._targets.items()
+                if item.key == getattr(network, "key", None)
+            ),
+            None,
+        )
+        if matched_label is None:
+            # Not in the current scan list; fall back to manual target entry.
+            self.target_var.set(_MANUAL)
+            self._on_target_selected()
+            self.manual_ssid_var.set(getattr(network, "ssid", "") or "")
+            self.manual_bssid_var.set(getattr(network, "bssid", "") or "")
+        else:
+            self.target_var.set(matched_label)
+            self._on_target_selected()
+        self._status(
+            f"Target set to {getattr(network, 'display_ssid', 'the selected network')}. "
+            "Complete the attestation before running the audit."
+        )
+        return matched_label is not None
+
+    def use_dictionary(self, path: Path) -> None:
+        """Use a dictionary file as the offline audit source."""
+        try:
+            resolved = validate_import_file(
+                path,
+                max_bytes=MAX_DICTIONARY_BYTES,
+                suffixes=(".txt", ".lst", ".dict"),
+            )
+        except ValidationError as exc:
+            self.app.toast_message(str(exc), kind="warning")
+            return
+        self._source_path = resolved
+        self.source_var.set(_DICTIONARY_SOURCE)
+        self._apply_mode()
+        self._refresh_source_info()
+        self._status(f"Dictionary source set: {resolved.name}")
+
+    def use_generator(self) -> None:
+        """Use the current generator settings as the offline audit source."""
+        self.source_var.set(_GENERATOR_SOURCE)
+        self._apply_mode()
+        self._refresh_source_info()
+        self._status("Generator settings selected as the audit source.")
 
     def _offline_candidates(self, context):
         limit = max(1, int(self.app.settings.max_generator_candidates))
@@ -1036,6 +1143,7 @@ class AuditView(BaseView):
             result = event.payload
             if isinstance(result, ScanResult):
                 self._populate_from_scan(result)
+                self.app.app_state.set_scan(result)
                 self.app.set_last_scan(result.scanned_at or "No scan yet")
                 self.app.logger.log(
                     "AUDIT",
